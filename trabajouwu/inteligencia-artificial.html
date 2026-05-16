@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA — Inteligencia Artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080C10;
+    --bg2: #0D1117;
+    --bg3: #111820;
+    --surface: #141C26;
+    --surface2: #1C2840;
+    --accent: #00C9A7;
+    --accent2: #0EA5E9;
+    --text: #EEF2F7;
+    --muted: #7A8FA8;
+    --border: rgba(255,255,255,0.07);
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,201,167,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.25rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(8,12,16,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,201,167,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,201,167,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(60px); }
+  }
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,201,167,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%);
+    bottom: -100px; left: 10%;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(0,201,167,0.3);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,201,167,0.6);
+  }
+  .hero-sub {
+    max-width: 560px;
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: 1.75rem;
+    line-height: 1.8;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; margin-top: 2.5rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    padding: 0.85rem 2rem;
+    background: var(--accent);
+    color: #000;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    border: none; border-radius: 0.3rem;
+    cursor: none; text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: #00e8c0; transform: translateY(-2px); }
+  .btn-ghost {
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    cursor: none; text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section { padding: 7rem 4rem; }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem; font-weight: 500;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 700px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  /* WHAT IS AI */
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    margin-top: 4rem;
+    align-items: center;
+  }
+  .what-text p {
+    color: var(--muted);
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  .what-visual {
+    position: relative;
+    height: 400px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .neural-svg { width: 100%; height: 100%; }
+
+  /* TIMELINE */
+  .timeline-section { background: var(--bg2); }
+  .timeline {
+    margin-top: 4rem;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent), var(--accent2), transparent);
+  }
+  .timeline-item {
+    padding: 0 0 3rem 3rem;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -4px; top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(0,201,167,0.6);
+  }
+  .timeline-year {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-item h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-item p { color: var(--muted); font-size: 0.95rem; max-width: 600px; }
+
+  /* TYPES */
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .type-card {
+    background: var(--surface);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .type-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .type-card:hover { background: var(--surface2); }
+  .type-card:hover::after { transform: scaleX(1); }
+  .type-icon {
+    font-size: 2rem; margin-bottom: 1.25rem;
+    display: block;
+  }
+  .type-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .type-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
+
+  /* APPLICATIONS */
+  .apps-section { background: var(--bg2); }
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 4rem;
+  }
+  .app-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 2rem;
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    transition: border-color 0.3s, transform 0.3s;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+  }
+  .app-card.visible { opacity: 1; transform: translateY(0); }
+  .app-card:hover { border-color: rgba(0,201,167,0.3); transform: translateY(-3px); }
+  .app-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(0,201,167,0.15), rgba(14,165,233,0.1));
+    border-radius: 0.6rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+  }
+  .app-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .app-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
+
+  /* ETHICS */
+  .ethics-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 4rem;
+  }
+  .ethics-col h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ethics-col.pros h3 { color: var(--accent); }
+  .ethics-col.cons h3 { color: #FF6B6B; }
+  .ethics-item {
+    display: flex; gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    align-items: flex-start;
+  }
+  .ethics-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 0.5rem;
+  }
+  .pros .ethics-dot { background: var(--accent); }
+  .cons .ethics-dot { background: #FF6B6B; }
+  .ethics-item p { color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
+  .ethics-item strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 0.2rem; }
+
+  /* FUTURE */
+  .future-section { background: var(--bg2); }
+  .future-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 4rem;
+  }
+  .future-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .future-card:hover { transform: translateY(-4px); }
+  .future-card-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at top right, rgba(0,201,167,0.05), transparent 60%);
+    pointer-events: none;
+  }
+  .future-card h3 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 0.75rem; }
+  .future-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.8; }
+  .future-year {
+    display: inline-block;
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    color: var(--accent2);
+    background: rgba(14,165,233,0.1);
+    border-radius: 2rem;
+    padding: 0.2rem 0.7rem;
+    margin-bottom: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 4rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  footer p { color: var(--muted); font-size: 0.85rem; }
+  .footer-logo { font-family: var(--font-display); font-size: 1.1rem; }
+  .footer-logo span { color: var(--accent); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 2rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 2rem; }
+    .hero { padding: 7rem 2rem 4rem; }
+    .what-grid, .ethics-cols { grid-template-columns: 1fr; gap: 2rem; }
+    .types-grid, .future-cards { grid-template-columns: 1fr; }
+    .apps-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Inteligencia<span>.</span>AI</a>
+  <ul class="nav-links">
+    <li><a href="#que-es">¿Qué es?</a></li>
+    <li><a href="#historia">Historia</a></li>
+    <li><a href="#tipos">Tipos</a></li>
+    <li><a href="#aplicaciones">Aplicaciones</a></li>
+    <li><a href="#etica">Ética</a></li>
+    <li><a href="#futuro">Futuro</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-tag">Guía completa 2024</div>
+
+  <h1>La era de la<br><em>inteligencia</em><br>artificial</h1>
+
+  <p class="hero-sub">
+    Desde sus orígenes en los años 50 hasta los modelos de lenguaje que transforman el mundo hoy. Todo lo que necesitas saber sobre la IA.
+  </p>
+
+  <div class="hero-ctas">
+    <a href="#que-es" class="btn-primary">Explorar</a>
+    <a href="#historia" class="btn-ghost">Ver la historia</a>
+  </div>
+
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">$500<span>B+</span></div>
+      <div class="stat-label">Inversión global en IA (2024)</div>
+    </div>
+    <div>
+      <div class="stat-num">300<span>M+</span></div>
+      <div class="stat-label">Empleos transformados</div>
+    </div>
+    <div>
+      <div class="stat-num">70<span>%</span></div>
+      <div class="stat-label">Empresas usando IA en 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ ES IA -->
+<section id="que-es">
+  <div class="section-label">Fundamentos</div>
+  <h2 class="section-title">¿Qué es la <em>inteligencia artificial</em>?</h2>
+
+  <div class="what-grid">
+    <div class="what-text">
+      <p>
+        La Inteligencia Artificial (IA) es la rama de la informática dedicada a crear sistemas capaces de realizar tareas que normalmente requieren inteligencia humana: razonamiento, aprendizaje, percepción y resolución de problemas.
+      </p>
+      <p>
+        No se trata de una sola tecnología, sino de un conjunto de disciplinas — machine learning, redes neuronales, procesamiento del lenguaje natural, visión por computadora — que trabajan juntas para simular y amplificar capacidades cognitivas.
+      </p>
+      <p>
+        El objetivo no es reemplazar a los humanos, sino <strong style="color:var(--text); font-weight:500">potenciar nuestra capacidad</strong> para resolver problemas complejos a velocidades y escalas imposibles sin asistencia computacional.
+      </p>
+    </div>
+
+    <div class="what-visual">
+      <svg class="neural-svg" viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00C9A7" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#00C9A7" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Connections -->
+        <g stroke="rgba(0,201,167,0.15)" stroke-width="1">
+          <line x1="80" y1="100" x2="190" y2="80"/><line x1="80" y1="100" x2="190" y2="190"/><line x1="80" y1="100" x2="190" y2="300"/>
+          <line x1="80" y1="190" x2="190" y2="80"/><line x1="80" y1="190" x2="190" y2="190"/><line x1="80" y1="190" x2="190" y2="300"/>
+          <line x1="80" y1="280" x2="190" y2="80"/><line x1="80" y1="280" x2="190" y2="190"/><line x1="80" y1="280" x2="190" y2="300"/>
+          <line x1="190" y1="80" x2="300" y2="130"/><line x1="190" y1="80" x2="300" y2="250"/>
+          <line x1="190" y1="190" x2="300" y2="130"/><line x1="190" y1="190" x2="300" y2="250"/>
+          <line x1="190" y1="300" x2="300" y2="130"/><line x1="190" y1="300" x2="300" y2="250"/>
+        </g>
+        <!-- Animated connections -->
+        <g stroke="rgba(0,201,167,0.6)" stroke-width="1.5">
+          <line x1="80" y1="190" x2="190" y2="190"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="0s"/></line>
+          <line x1="190" y1="80" x2="300" y2="130"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="0.5s"/></line>
+          <line x1="190" y1="300" x2="300" y2="250"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" begin="1s"/></line>
+        </g>
+        <!-- Input nodes -->
+        <g fill="rgba(0,201,167,0.1)" stroke="rgba(0,201,167,0.4)" stroke-width="1.5">
+          <circle cx="80" cy="100" r="14"/><circle cx="80" cy="190" r="14"/><circle cx="80" cy="280" r="14"/>
+        </g>
+        <!-- Hidden nodes -->
+        <g fill="rgba(14,165,233,0.1)" stroke="rgba(14,165,233,0.4)" stroke-width="1.5">
+          <circle cx="190" cy="80" r="14"/><circle cx="190" cy="190" r="18"/><circle cx="190" cy="300" r="14"/>
+        </g>
+        <!-- Output nodes -->
+        <g fill="rgba(0,201,167,0.15)" stroke="rgba(0,201,167,0.6)" stroke-width="2">
+          <circle cx="300" cy="130" r="16"/><circle cx="300" cy="250" r="16"/>
+        </g>
+        <!-- Center pulse -->
+        <circle cx="190" cy="190" r="18" fill="none" stroke="rgba(14,165,233,0.4)" stroke-width="1.5">
+          <animate attributeName="r" values="18;28;18" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0;0.4" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Labels -->
+        <text x="50" y="40" fill="rgba(0,201,167,0.5)" font-size="10" font-family="DM Sans, sans-serif">INPUT</text>
+        <text x="166" y="40" fill="rgba(14,165,233,0.5)" font-size="10" font-family="DM Sans, sans-serif">HIDDEN</text>
+        <text x="272" y="40" fill="rgba(0,201,167,0.5)" font-size="10" font-family="DM Sans, sans-serif">OUTPUT</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORIA / TIMELINE -->
+<section id="historia" class="timeline-section">
+  <div class="section-label">Cronología</div>
+  <h2 class="section-title reveal">De Turing a GPT-4: la <em>historia</em> de la IA</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">1950</div>
+      <h3>El Test de Turing</h3>
+      <p>Alan Turing propone la pregunta "¿Pueden pensar las máquinas?" y establece las bases filosóficas de la inteligencia artificial con su famoso test de evaluación.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1956</div>
+      <h3>Nace el término "Inteligencia Artificial"</h3>
+      <p>John McCarthy acuña el término en la Conferencia de Dartmouth, marcando el inicio formal de la IA como disciplina académica.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1997</div>
+      <h3>Deep Blue vence a Kasparov</h3>
+      <p>La computadora de IBM derrota al campeón mundial de ajedrez Garry Kasparov, demostrando capacidades de cómputo superhumanas en dominios específicos.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2012</div>
+      <h3>La revolución del Deep Learning</h3>
+      <p>AlexNet gana ImageNet con un margen histórico, iniciando la era moderna del aprendizaje profundo y estableciendo las redes convolucionales como estándar.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2017</div>
+      <h3>La arquitectura Transformer</h3>
+      <p>"Attention is All You Need" de Google revoluciona el procesamiento del lenguaje natural y sienta las bases de todos los grandes modelos de lenguaje actuales.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2022—hoy</div>
+      <h3>La era de los LLMs y la IA generativa</h3>
+      <p>ChatGPT, GPT-4, Gemini, Claude y otros modelos llevan la IA a millones de personas, transformando industrias enteras y redefiniendo la relación humano-máquina.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TIPOS DE IA -->
+<section id="tipos">
+  <div class="section-label">Clasificación</div>
+  <h2 class="section-title reveal">Los <em>tres tipos</em> de inteligencia artificial</h2>
+
+  <div class="types-grid reveal">
+    <div class="type-card">
+      <span class="type-icon">🎯</span>
+      <h3>IA Estrecha (ANI)</h3>
+      <p>Diseñada para realizar una tarea específica con gran precisión. Es la IA que existe hoy: reconocimiento facial, recomendaciones de Netflix, traducción automática. Excelente en su dominio, incapaz fuera de él.</p>
+    </div>
+    <div class="type-card">
+      <span class="type-icon">🧠</span>
+      <h3>IA General (AGI)</h3>
+      <p>Una inteligencia hipotética capaz de aprender y razonar en cualquier dominio como lo haría un ser humano. Considerada el "Santo Grial" de la IA, aún no existe pero es el objetivo central de la investigación actual.</p>
+    </div>
+    <div class="type-card">
+      <span class="type-icon">⚡</span>
+      <h3>Superinteligencia (ASI)</h3>
+      <p>Una IA teórica que superaría la inteligencia humana en todos los aspectos. Objeto de intenso debate filosófico y ético. Figuras como Nick Bostrom la consideran el mayor desafío existencial de la humanidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- APLICACIONES -->
+<section id="aplicaciones" class="apps-section">
+  <div class="section-label">Casos de uso</div>
+  <h2 class="section-title reveal">La IA en el <em>mundo real</em></h2>
+
+  <div class="apps-grid">
+    <div class="app-card">
+      <div class="app-icon">🏥</div>
+      <div>
+        <h3>Salud y Medicina</h3>
+        <p>Diagnóstico de cáncer por imagen, descubrimiento acelerado de fármacos, cirugía asistida por robots. AlphaFold resolvió el problema del plegamiento de proteínas en décadas.</p>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🚗</div>
+      <div>
+        <h3>Vehículos Autónomos</h3>
+        <p>Sistemas de conducción que procesan millones de datos por segundo: visión, LiDAR, mapas en tiempo real. Tesla, Waymo y BYD lideran la transformación del transporte.</p>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">💬</div>
+      <div>
+        <h3>Lenguaje Natural (NLP)</h3>
+        <p>Modelos como GPT-4 y Claude redactan, traducen, programan y razonan. Han transformado el servicio al cliente, la educación y el desarrollo de software.</p>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🎨</div>
+      <div>
+        <h3>IA Generativa</h3>
+        <p>Midjourney, DALL-E, Sora y Stable Diffusion crean imágenes, videos y música desde texto. Replantean la autoría, la creatividad y los derechos intelectuales.</p>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🌍</div>
+      <div>
+        <h3>Cambio Climático</h3>
+        <p>Modelos de predicción meteorológica más precisos, optimización de redes eléctricas, diseño de materiales para baterías y paneles solares de próxima generación.</p>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">💻</div>
+      <div>
+        <h3>Desarrollo de Software</h3>
+        <p>GitHub Copilot, Cursor y Claude Code asisten a millones de programadores. Se estima que más del 30% del código en algunas empresas ya es generado por IA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÉTICA -->
+<section id="etica">
+  <div class="section-label">Debate</div>
+  <h2 class="section-title reveal">El dilema <em>ético</em> de la IA</h2>
+
+  <div class="ethics-cols reveal">
+    <div class="ethics-col pros">
+      <h3>Oportunidades</h3>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Democratización del conocimiento</strong>Acceso universal a asistencia médica, legal y educativa de calidad para personas que no podían costearla.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Aceleración científica</strong>Resolver enfermedades, crisis climáticas y retos globales en años en lugar de décadas.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Productividad humana</strong>Liberar a las personas de trabajo repetitivo para enfocarse en creatividad, relaciones y propósito.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Accesibilidad</strong>Herramientas para personas con discapacidades: traducción en tiempo real, descripción de imágenes, asistentes de movilidad.</p>
+      </div>
+    </div>
+    <div class="ethics-col cons">
+      <h3>Riesgos</h3>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Desplazamiento laboral</strong>Automatización masiva que podría dejar sin empleo a millones antes de que existan alternativas viables.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Sesgos y discriminación</strong>Sistemas entrenados con datos históricos que perpetúan y amplifican injusticias raciales, de género y socioeconómicas.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Desinformación</strong>Deepfakes, noticias falsas y manipulación de contenido a escala sin precedentes, amenazando la democracia.</p>
+      </div>
+      <div class="ethics-item">
+        <div class="ethics-dot"></div>
+        <p><strong>Concentración de poder</strong>Unas pocas empresas y gobiernos controlando tecnologías que determinan el futuro de toda la humanidad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUTURO -->
+<section id="futuro" class="future-section">
+  <div class="section-label">Horizonte</div>
+  <h2 class="section-title reveal">El <em>futuro</em> que se avecina</h2>
+
+  <div class="future-cards reveal">
+    <div class="future-card">
+      <div class="future-card-bg"></div>
+      <span class="future-year">2025 — 2027</span>
+      <h3>Agentes autónomos</h3>
+      <p>IA capaz de planificar y ejecutar tareas complejas de varios pasos de forma independiente: gestionar proyectos, realizar compras, coordinar equipos.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-card-bg"></div>
+      <span class="future-year">2027 — 2030</span>
+      <h3>IA en ciencia dura</h3>
+      <p>Modelos especializados aceleran el diseño de materiales, la fusión nuclear, la síntesis de fármacos y la comprensión del genoma humano.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-card-bg"></div>
+      <span class="future-year">2030+</span>
+      <h3>Hacia la AGI</h3>
+      <p>El debate sobre si alcanzaremos la inteligencia artificial general es el más relevante de nuestro tiempo. Las implicaciones sociales, filosóficas y existenciales son profundas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Inteligencia<span>.</span>AI</div>
+  <p>Una guía educativa sobre inteligencia artificial · 2024</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.opacity = '0'; });
+    el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '1'; });
+  });
+
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.timeline-item, .app-card, .reveal').forEach(el => observer.observe(el));
+
+  // Stagger app cards
+  document.querySelectorAll('.app-card').forEach((card, i) => {
+    card.style.transitionDelay = (i * 0.1) + 's';
+  });
+  document.querySelectorAll('.timeline-item').forEach((item, i) => {
+    item.style.transitionDelay = (i * 0.12) + 's';
+  });
+</script>
+</body>
+</html>
